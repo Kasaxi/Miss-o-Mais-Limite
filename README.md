@@ -44,6 +44,30 @@ funciona sem nenhuma configuração. As variáveis abaixo são opcionais e lidas
 Localmente, copie `.env.example` para `.env.local` e preencha. Na hospedagem,
 defina as duas nas variáveis de ambiente de build.
 
+## Publicar na Vercel
+
+O projeto roda em dois alvos. O padrão é o runtime original em
+Vite + Cloudflare Workers (`npm run build`), e a Vercel usa o Next.js
+convencional. O `vercel.json` já força o caminho certo:
+
+```json
+{ "framework": "nextjs", "buildCommand": "next build" }
+```
+
+Sem ele a Vercel executaria o `build` do `package.json`, que gera um Worker da
+Cloudflare em `dist/` — a Vercel não saberia o que fazer com essa saída.
+
+Ao importar o repositório, o único passo manual é definir as variáveis de
+ambiente da seção acima. Vale definir `NEXT_PUBLIC_SITE_URL` já no primeiro
+deploy: sem ele o build avisa que `metadataBase` não está configurado e a imagem
+de Open Graph fica relativa.
+
+O `tsconfig.json` exclui `worker/`, `db/`, `examples/`, `build/` e
+`vite.config.ts` da checagem de tipos. Esses arquivos pertencem ao runtime da
+Cloudflare, dependem de tipos que só existem lá (`cloudflare:workers`,
+`D1Database`, `Fetcher`) e a landing page não usa nenhum deles — sem a exclusão
+o `next build` falha na checagem de tipos mesmo com a página compilando.
+
 ## Fontes
 
 Os arquivos `.woff2` do Geist ficam versionados em `.vinext/fonts/`, junto de um
@@ -57,7 +81,8 @@ Git. Sem essa etapa o Geist dá 404 e a página cai para Arial.
 | Comando | O que faz |
 | --- | --- |
 | `npm run dev` | Servidor de desenvolvimento. |
-| `npm run build` | Build de produção + validação do artefato. Multiplataforma. |
+| `npm run build` | Build de produção do runtime Cloudflare + validação do artefato. Multiplataforma. |
+| `npx next build` | Build de produção do Next.js convencional. É o que a Vercel roda. |
 | `npm start` | Serve o build de produção. |
 | `npm test` | Build + verificação do HTML renderizado. |
 | `npm run lint` | ESLint. |
