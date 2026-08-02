@@ -39,7 +39,7 @@ funciona sem nenhuma configuração. As variáveis abaixo são opcionais e lidas
 | Variável | Para quê |
 | --- | --- |
 | `NEXT_PUBLIC_CHECKOUT_URL` | Aponta o botão da oferta para outro checkout (um de teste, por exemplo). |
-| `NEXT_PUBLIC_SITE_URL` | Domínio publicado. Sem ele a URL canônica não é emitida e a imagem de Open Graph fica relativa, o que impede WhatsApp e redes sociais de montar o preview do link. |
+| `NEXT_PUBLIC_SITE_URL` | Domínio publicado, usado na URL canônica e na imagem de Open Graph. **Na Vercel não precisa definir**: o domínio de produção do projeto é detectado sozinho no build. Preencha só quando houver domínio próprio — ele tem prioridade. Fora da Vercel e sem essa variável, a canônica não é emitida e o preview do link não monta no WhatsApp e nas redes. |
 
 Localmente, copie `.env.example` para `.env.local` e preencha. Na hospedagem,
 defina as duas nas variáveis de ambiente de build.
@@ -57,10 +57,16 @@ convencional. O `vercel.json` já força o caminho certo:
 Sem ele a Vercel executaria o `build` do `package.json`, que gera um Worker da
 Cloudflare em `dist/` — a Vercel não saberia o que fazer com essa saída.
 
-Ao importar o repositório, o único passo manual é definir as variáveis de
-ambiente da seção acima. Vale definir `NEXT_PUBLIC_SITE_URL` já no primeiro
-deploy: sem ele o build avisa que `metadataBase` não está configurado e a imagem
-de Open Graph fica relativa.
+Importar o repositório é suficiente: não há variável de ambiente obrigatória. O
+checkout já está no código e o domínio é resolvido no build a partir de
+`VERCEL_PROJECT_PRODUCTION_URL`, o domínio de produção que a própria Vercel
+gera, então a URL canônica e a imagem de Open Graph saem absolutas já no
+primeiro deploy.
+
+Quando registrar um domínio próprio, aponte-o na Vercel e defina
+`NEXT_PUBLIC_SITE_URL` com ele — essa variável tem prioridade sobre o domínio
+gerado. Sem isso a canônica continuaria apontando para o endereço `.vercel.app`,
+concorrendo com o domínio novo nos buscadores.
 
 O `tsconfig.json` exclui `worker/`, `db/`, `examples/`, `build/` e
 `vite.config.ts` da checagem de tipos. Esses arquivos pertencem ao runtime da

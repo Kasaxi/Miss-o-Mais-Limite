@@ -17,10 +17,30 @@ const title =
 const description =
   "Um PDF prático com 10 missões para entender os fatores que influenciam seu perfil de crédito e agir com mais clareza.";
 
-// Set NEXT_PUBLIC_SITE_URL to the published domain so the canonical link and the
-// Open Graph image resolve to absolute URLs. Without it, Next keeps them
-// relative, which still renders but is not shareable.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+/**
+ * Domínio publicado, usado na URL canônica e para tornar absoluta a imagem de
+ * Open Graph — sem ele o link não monta preview no WhatsApp e nas redes.
+ *
+ * Resolve sozinho na Vercel: `VERCEL_PROJECT_PRODUCTION_URL` é o domínio de
+ * produção do projeto e fica disponível no build, então não é preciso saber o
+ * endereço antes do primeiro deploy. É de propósito que não se usa `VERCEL_URL`,
+ * que muda a cada deploy e apontaria a canônica para uma URL descartável.
+ *
+ * Este arquivo é server component, então lê as variáveis sem o prefixo
+ * NEXT_PUBLIC_. Definir `NEXT_PUBLIC_SITE_URL` tem prioridade e é o que passa a
+ * valer quando houver domínio próprio.
+ */
+function resolveSiteUrl(): string | undefined {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit;
+
+  const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelDomain) return `https://${vercelDomain}`;
+
+  return undefined;
+}
+
+const siteUrl = resolveSiteUrl();
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
