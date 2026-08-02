@@ -1123,8 +1123,23 @@ nav a:hover {
   max-width: 540px;
 }
 
-.offer ul {
+.offer-list-label {
+  display: block;
   margin-top: 34px;
+  color: var(--navy-700);
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.offer ul {
+  margin-top: 18px;
+}
+
+.offer li strong {
+  color: var(--navy-950);
+  font-weight: 780;
 }
 
 .price-box {
@@ -1148,15 +1163,54 @@ nav a:hover {
   text-transform: uppercase;
 }
 
+.price-anchor {
+  display: flex;
+  margin-top: 15px;
+  align-items: center;
+  gap: 11px;
+  flex-wrap: wrap;
+}
+
+.price-anchor s {
+  color: #8ea2b4;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration-color: rgba(117, 227, 0, 0.85);
+  text-decoration-thickness: 2px;
+}
+
+.price-anchor em {
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: var(--lime);
+  color: var(--navy-950);
+  font-size: 0.64rem;
+  font-style: normal;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* O `,90` sobe acima do topo da caixa do preço, então a folga aqui é o que
+   impede a colisão com a etiqueta de desconto da linha de cima. */
 .price {
   display: flex;
-  margin: 14px 0 0;
+  margin: 22px 0 0;
   align-items: flex-start;
   color: #fff;
   font-size: 5.4rem;
   font-weight: 820;
   letter-spacing: -0.085em;
   line-height: 1;
+}
+
+.price-save {
+  margin-top: 9px;
+  color: var(--lime);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .price small {
@@ -1173,6 +1227,7 @@ nav a:hover {
 }
 
 .price-box > p {
+  margin-top: 13px;
   margin-bottom: 27px;
   color: #93a6b7;
   font-size: 0.75rem;
@@ -1767,6 +1822,14 @@ footer > p {
 
   .price {
     font-size: 4.7rem;
+  }
+
+  .price-anchor s {
+    font-size: 0.98rem;
+  }
+
+  .price-anchor em {
+    font-size: 0.6rem;
   }
 
   .faq-grid {

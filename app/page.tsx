@@ -373,16 +373,38 @@ export default function Home() {
               O caminho completo para sair das dicas soltas e começar a construir
               um perfil de crédito mais organizado.
             </p>
+            <span className="offer-list-label">O que você leva</span>
             <ul>
-              <li>PDF com 10 missões práticas</li>
-              <li>Acesso digital após a confirmação</li>
-              <li>Leia no celular, computador ou imprima</li>
-              <li>Sem mensalidade e sem taxa escondida</li>
+              <li>
+                <strong>10 missões práticas</strong>, na ordem certa, para executar
+                uma ação de cada vez
+              </li>
+              <li>
+                <strong>Os fatores que pesam na análise</strong>: cadastro e renda,
+                uso do limite, histórico de relacionamento e momento do pedido
+              </li>
+              <li>
+                <strong>Acesso digital</strong> enviado por e-mail assim que o
+                pagamento é confirmado
+              </li>
+              <li>
+                <strong>É seu para sempre</strong>: leia no celular, no computador
+                ou imprima e vá marcando
+              </li>
+              <li>
+                <strong>Sem mensalidade</strong>, sem taxa escondida e sem precisar
+                informar CPF ou dado bancário
+              </li>
             </ul>
           </div>
           <div className="price-box">
             <span>Pagamento único</span>
+            <div className="price-anchor">
+              <s>R$ 197,00</s>
+              <em>79% de desconto</em>
+            </div>
             <div className="price"><small>R$</small>39<sup>,90</sup></div>
+            <div className="price-save">Você economiza R$ 157,10</div>
             <p>à vista no Pix ou opções do checkout</p>
             <a
               className="button button-primary button-full"
