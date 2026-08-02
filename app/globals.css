@@ -23,6 +23,12 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
+  /* Enquanto não entram na tela, as seções ficam deslocadas até 78px para a
+     direita, o que abria barra de rolagem horizontal abaixo de ~1300px. `clip`
+     corta sem criar contexto de rolagem, então o `position: sticky` do FAQ
+     continua funcionando — `hidden` quebraria. Precisa ser no elemento raiz:
+     no `body` o valor propaga para a viewport e não chega a cortar. */
+  overflow-x: clip;
 }
 
 body {
@@ -1092,6 +1098,106 @@ nav a:hover {
   color: #b8c7d4;
 }
 
+.voices {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+.voice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.voice-card {
+  display: flex;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 24px 28px 26px;
+  background: #fff;
+  flex-direction: column;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+/* A aspa retoma o Georgia do destaque do hero, o único outro lugar onde a
+   serifada aparece. Fica no fluxo, e não posicionada por cima, para nunca
+   esbarrar na primeira linha da citação. */
+.voice-card::before {
+  align-self: flex-end;
+  color: var(--lime-soft);
+  content: "”";
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 5rem;
+  line-height: 0.62;
+  pointer-events: none;
+}
+
+.voice-card:hover {
+  border-color: rgba(117, 227, 0, 0.75);
+  box-shadow: 0 22px 52px rgba(6, 22, 45, 0.08);
+  transform: translateY(-5px);
+}
+
+.voice-card blockquote {
+  margin: 6px 0 26px;
+  color: #42576b;
+  font-size: 0.91rem;
+  line-height: 1.7;
+}
+
+/* `auto` prende a assinatura na base, então cards de alturas diferentes
+   alinham a atribuição na mesma linha. */
+.voice-card figcaption {
+  display: flex;
+  margin-top: auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+.voice-initials {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--navy-950);
+  color: var(--lime);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.voice-card figcaption > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.voice-card figcaption strong {
+  color: var(--navy-950);
+  font-size: 0.92rem;
+  letter-spacing: -0.025em;
+}
+
+.voice-card figcaption small {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.voice-note {
+  width: min(640px, 100%);
+  margin: 36px auto 0;
+  color: #8494a5;
+  font-size: 0.72rem;
+  line-height: 1.65;
+  text-align: center;
+}
+
 .offer {
   background:
     radial-gradient(circle at 18% 20%, rgba(117, 227, 0, 0.12), transparent 23%),
@@ -1451,11 +1557,13 @@ footer > p {
   --reveal-x: 78px;
 }
 
-.benefit-card:nth-child(1)[data-reveal] {
+.benefit-card:nth-child(1)[data-reveal],
+.voice-card:nth-child(1)[data-reveal] {
   --reveal-x: -58px;
 }
 
-.benefit-card:nth-child(3)[data-reveal] {
+.benefit-card:nth-child(3)[data-reveal],
+.voice-card:nth-child(3)[data-reveal] {
   --reveal-x: 58px;
 }
 
@@ -1552,7 +1660,8 @@ footer > p {
   .section-heading[data-reveal],
   .reframe-card[data-reveal],
   .fit-card:first-child[data-reveal],
-  .benefit-card:nth-child(odd)[data-reveal] {
+  .benefit-card:nth-child(odd)[data-reveal],
+  .voice-card:nth-child(odd)[data-reveal] {
     --reveal-x: -30px;
     --reveal-y: 30px;
   }
@@ -1562,7 +1671,8 @@ footer > p {
   .honesty-grid[data-reveal],
   .offer-card[data-reveal],
   .faq-list[data-reveal],
-  .benefit-card:nth-child(even)[data-reveal] {
+  .benefit-card:nth-child(even)[data-reveal],
+  .voice-card:nth-child(even)[data-reveal] {
     --reveal-x: 30px;
     --reveal-y: 30px;
   }
@@ -1700,7 +1810,8 @@ footer > p {
 
   .benefit-grid,
   .steps,
-  .fit-grid {
+  .fit-grid,
+  .voice-grid {
     grid-template-columns: 1fr;
   }
 

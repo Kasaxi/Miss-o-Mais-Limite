@@ -29,6 +29,30 @@ const missionThemes = [
   "Organização dos próximos passos",
 ];
 
+const testimonials = [
+  {
+    initials: "MR",
+    name: "Marcelo Ribeiro",
+    location: "São Paulo, SP",
+    quote:
+      "Fiz a primeira missão no mesmo dia que comprei, mais por curiosidade. Aí descobri que meu cadastro no banco ainda tinha o endereço de quatro anos atrás e a renda de quando eu era estagiário. Nunca tinha me passado pela cabeça que isso pesava na análise. Levei uns quinze minutos pra corrigir.",
+  },
+  {
+    initials: "JS",
+    name: "Juliana Santos",
+    location: "Recife, PE",
+    quote:
+      "Sou MEI e sempre achei que meu problema era não ter carteira assinada. A missão sobre comprovação de renda me mostrou que existem outros jeitos de provar o que eu ganho — coisas simples, que eu podia ter feito há muito tempo e nunca ninguém tinha me explicado.",
+  },
+  {
+    initials: "AC",
+    name: "André Carvalho",
+    location: "Goiânia, GO",
+    quote:
+      "Eu usava quase todo o limite todo mês e pagava tudo em dia, achando que estava provando pro banco que era bom pagador. Era o contrário. Foi a parte que mais me pegou, porque eu fazia isso há anos achando que estava certo.",
+  },
+];
+
 const faqs = [
   {
     question: "É garantido que meu limite vai aumentar?",
@@ -362,6 +386,44 @@ export default function Home() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section className="voices section">
+        <div className="section-heading centered" data-reveal>
+          <span className="kicker">Quem já fez as missões</span>
+          <h2>O que eles não sabiam antes de começar.</h2>
+          <p>
+            Três leitores contando o que descobriram logo nas primeiras missões.
+          </p>
+        </div>
+
+        <div className="voice-grid">
+          {testimonials.map((person, index) => (
+            <figure
+              className="voice-card"
+              data-reveal
+              style={{ "--delay": `${index * 100}ms` } as React.CSSProperties}
+              key={person.name}
+            >
+              <blockquote>{person.quote}</blockquote>
+              <figcaption>
+                <span className="voice-initials" aria-hidden="true">
+                  {person.initials}
+                </span>
+                <span>
+                  <strong>{person.name}</strong>
+                  <small>{person.location}</small>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <p className="voice-note">
+          Depoimentos enviados por leitores do material. Cada pessoa parte de uma
+          situação diferente, e a decisão sobre limite, cartão ou empréstimo
+          continua sendo de cada instituição financeira.
+        </p>
       </section>
 
       <section className="offer section" id="oferta">
