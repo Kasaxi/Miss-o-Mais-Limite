@@ -5,15 +5,28 @@ import { useEffect, useRef, useState } from "react";
 import { MOEDA, NOME_DO_PRODUTO, PRECO, rastrear } from "../meta-pixel";
 
 /**
+ * O Purchase desta página é OPT-IN e vem desligado.
+ *
+ * A SyncPay já tem o pixel conectada no painel dela e dispara PURCHASE por
+ * conta própria. Disparar aqui também faria a Meta contar duas vendas para cada
+ * compra: o relatório mostraria o dobro do faturamento, o custo por venda
+ * apareceria pela metade, e a campanha seria escalada em cima de um número
+ * falso. Entre perder um evento e contar em dobro, perder é o erro barato.
+ *
+ * Ligue com NEXT_PUBLIC_META_PURCHASE_ON_THANK_YOU=true apenas se confirmar, no
+ * "Testar eventos" do Gerenciador, que a SyncPay NÃO está enviando o Purchase —
+ * ou se conseguir fazer os dois lados usarem o mesmo `event_id`.
+ */
+const dispararPurchase =
+  process.env.NEXT_PUBLIC_META_PURCHASE_ON_THANK_YOU === "true";
+
+/**
  * Nomes que a SyncPay pode usar para devolver o identificador da transação no
  * redirecionamento. O primeiro que aparecer na URL vira o `event_id` do evento.
  *
- * Esse identificador é o que impede a compra de ser contada duas vezes quando a
- * API de Conversões entrar no ar: os dois lados precisam mandar o MESMO valor.
- * Se nenhum deles vier na URL, o Purchase é enviado sem `event_id` — melhor um
- * evento sem deduplicação do que evento nenhum — e aí a configuração do
- * redirecionamento no painel da SyncPay precisa ser corrigida antes de ligar a
- * API de Conversões.
+ * Esse identificador é o que permite deduplicar: quem envia pelo navegador e
+ * quem envia pelo servidor precisam mandar o MESMO valor para a Meta entender
+ * que é a mesma compra.
  */
 const CHAVES_DE_TRANSACAO = [
   "idTransaction",
@@ -43,6 +56,8 @@ export default function Obrigado() {
 
     const id = lerIdDaTransacao();
     setIdDaTransacao(id);
+
+    if (!dispararPurchase) return;
 
     rastrear(
       "Purchase",

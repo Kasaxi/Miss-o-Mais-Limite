@@ -90,30 +90,70 @@ Toda chamada passa por `rastrear()` em `app/meta-pixel.ts`, que não faz nada se
 o `fbq` não existir. Bloqueador de anúncio, modo anônimo e recusa de cookies
 impedem o script de carregar — a página nunca pode depender dele.
 
-### Purchase e deduplicação
+### Purchase — quem dispara
 
-A página `/obrigado` dispara o `Purchase`. Para ela receber alguém, configure no
-painel da SyncPay a **URL de redirecionamento após pagamento** apontando para
-`https://SEU-DOMINIO/obrigado`.
+**Hoje quem dispara é a SyncPay**, pelo recurso "Pixels de conversão" do painel
+dela. Só pode existir uma fonte de `Purchase`: se duas dispararem sem o mesmo
+`event_id`, a Meta conta duas vendas por compra, o custo por venda no relatório
+aparece pela metade e a campanha acaba escalada em cima de um número falso.
 
-Se a SyncPay puder incluir o identificador da transação na URL — a página
-aceita `idTransaction`, `id_transaction`, `transactionId`, `transaction_id` ou
-`id` — ele vira o `event_id` do evento. Isso é o que impede a compra de ser
-contada duas vezes quando a API de Conversões entrar no ar, porque navegador e
-servidor precisam mandar o **mesmo** valor. Sem esse identificador o evento
-ainda é enviado, só que sem deduplicação.
+Por isso as outras duas fontes existem no código mas vêm **desligadas**:
 
-Vale saber a limitação: essa página só registra quem volta ao site depois de
-pagar. Quem paga o Pix e fecha o navegador não é contabilizado. Cobrir esse caso
-exige a API de Conversões pelo webhook da SyncPay, que envia o evento do
-servidor e não depende do retorno da pessoa.
+| Fonte | Como ligar | Quando |
+| --- | --- | --- |
+| SyncPay (painel) | já ativa | Padrão atual. |
+| `/obrigado` | `NEXT_PUBLIC_META_PURCHASE_ON_THANK_YOU=true` | Só se confirmar que a SyncPay não envia o Purchase. |
+| `/api/syncpay` | `SYNCPAY_WEBHOOK_SECRET` + `META_CAPI_ACCESS_TOKEN` | Só se a SyncPay não cobrir quem paga o Pix e fecha o navegador. |
+
+Antes de mudar qualquer coisa aqui, confira em **Gerenciador de Eventos →
+Testar eventos** quantos `Purchase` chegam por compra. Um é o certo.
+
+### A página /obrigado
+
+Continua servindo como destino do redirecionamento após o pagamento — configure
+no painel da SyncPay. Ela explica que o PDF vai por e-mail e mostra o código da
+compra quando a URL traz o identificador da transação (aceita `idTransaction`,
+`id_transaction`, `transactionId`, `transaction_id` ou `id`). Sai com `noindex`.
+
+### O endpoint /api/syncpay
+
+Recebe o webhook da SyncPay e envia o `Purchase` pela API de Conversões, do
+servidor. A vantagem sobre a página de obrigado é registrar toda compra
+confirmada, mesmo de quem não volta ao site.
+
+URL para configurar no painel:
+`https://SEU-DOMINIO/api/syncpay?secret=<SYNCPAY_WEBHOOK_SECRET>`
+
+Sem o segredo o endpoint responde 401, e sem a variável configurada ele responde
+503 em vez de aceitar qualquer POST. Isso não é excesso de zelo: uma URL de
+webhook aberta deixa qualquer um postar compras falsas e envenenar a otimização
+da campanha.
+
+O identificador da transação vira o `event_id`, então repetições do webhook não
+viram vendas a mais. E-mail, telefone, nome e CPF do comprador vão com hash
+SHA-256, como a Meta exige — texto puro é rejeitado e expõe você na LGPD.
+
+Um cuidado com o status: no payload da SyncPay o campo `status` vem como
+`success` **junto** de `status_transaction: WAITING_FOR_APPROVAL`, ou seja,
+`success` significa "a requisição deu certo", não "o pagamento caiu". O endpoint
+lê `status_transaction` primeiro e trata `success` como não-pago. Confira num
+webhook real e ajuste `SYNCPAY_PAID_STATUSES` se necessário.
+
+Este endpoint só funciona no runtime da Vercel. No runtime Cloudflare em
+desenvolvimento as variáveis de servidor não chegam ao worker, e o endpoint
+responde 503.
 
 ### Variáveis
 
 | Variável | Para quê |
 | --- | --- |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Aponta para outro conjunto de dados. String vazia desliga o rastreamento — útil em ambiente de teste. |
-| `NEXT_PUBLIC_META_DOMAIN_VERIFICATION` | Código de verificação de domínio da Meta. Sem ele não dá para configurar a priorização de eventos, e os eventos de iPhone chegam incompletos. |
+| `NEXT_PUBLIC_META_DOMAIN_VERIFICATION` | Código de verificação de domínio da Meta. Precisa ser exatamente o código que a Meta gerou para o domínio. Sem ele não dá para configurar a priorização de eventos, e os eventos de iPhone chegam incompletos. |
+| `NEXT_PUBLIC_META_PURCHASE_ON_THANK_YOU` | `true` liga o Purchase em `/obrigado`. Ver a tabela acima antes. |
+| `META_CAPI_ACCESS_TOKEN` | Token da API de Conversões. **Sem prefixo NEXT_PUBLIC_** — com ele o token iria para o navegador. |
+| `SYNCPAY_WEBHOOK_SECRET` | Protege `/api/syncpay`. |
+| `SYNCPAY_PAID_STATUSES` | Sobrescreve quais status contam como pago, separados por vírgula. |
+| `META_CAPI_TEST_EVENT_CODE` | Enquanto preenchido, os eventos aparecem só em "Testar eventos". |
 
 ### Consentimento
 
