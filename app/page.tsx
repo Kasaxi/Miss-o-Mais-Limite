@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  MOEDA,
+  NOME_DO_PRODUTO,
+  PRECO,
+  rastrear,
+  rastrearInicioDeCheckout,
+} from "./meta-pixel";
 
 const benefits = [
   {
@@ -96,6 +103,32 @@ function ArrowIcon() {
   return <span aria-hidden="true">→</span>;
 }
 
+/**
+ * Todo caminho para o checkout passa por aqui, para que nenhum botão novo fique
+ * sem disparar o InitiateCheckout por esquecimento. O evento sai antes da
+ * navegação; se o fbq não tiver carregado, `rastrear` não faz nada e o clique
+ * segue normalmente.
+ */
+function CheckoutLink({
+  className,
+  children,
+}: {
+  className: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      className={className}
+      href={checkoutUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={rastrearInicioDeCheckout}
+    >
+      {children}
+    </a>
+  );
+}
+
 // Faixa de compra compacta, repetida nos dois pontos da página em que a pessoa
 // já tem informação suficiente para decidir. É deliberadamente mais leve que o
 // bloco da oferta para não parecer a mesma seção colada três vezes.
@@ -130,14 +163,9 @@ function BuyStrip({
           <span>pagamento único</span>
         </div>
 
-        <a
-          className="button button-primary"
-          href={checkoutUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <CheckoutLink className="button button-primary">
           {cta} <ArrowIcon />
-        </a>
+        </CheckoutLink>
       </div>
     </section>
   );
@@ -146,6 +174,21 @@ function BuyStrip({
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [progress, setProgress] = useState(0);
+  const viewContentEnviado = useRef(false);
+
+  // O PageView sai do código base no layout; aqui vai o ViewContent, que é o
+  // evento que diz à Meta que a pessoa viu a oferta deste produto. O ref evita
+  // o disparo duplicado que o StrictMode causa em desenvolvimento.
+  useEffect(() => {
+    if (viewContentEnviado.current) return;
+    viewContentEnviado.current = true;
+    rastrear("ViewContent", {
+      content_name: NOME_DO_PRODUTO,
+      content_type: "product",
+      value: PRECO,
+      currency: MOEDA,
+    });
+  }, []);
 
   useEffect(() => {
     const revealElements = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -522,14 +565,9 @@ export default function Home() {
             <div className="price"><small>R$</small>39<sup>,90</sup></div>
             <div className="price-save">Você economiza R$ 157,10</div>
             <p>à vista no Pix ou opções do checkout</p>
-            <a
-              className="button button-primary button-full"
-              href={checkoutUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <CheckoutLink className="button button-primary button-full">
               Quero receber as 10 missões <ArrowIcon />
-            </a>
+            </CheckoutLink>
             <small className="secure-note">Pagamento processado em ambiente seguro</small>
           </div>
         </div>

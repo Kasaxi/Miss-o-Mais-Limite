@@ -74,6 +74,55 @@ Cloudflare, dependem de tipos que só existem lá (`cloudflare:workers`,
 `D1Database`, `Fetcher`) e a landing page não usa nenhum deles — sem a exclusão
 o `next build` falha na checagem de tipos mesmo com a página compilando.
 
+## Pixel da Meta
+
+O conjunto de dados `1098306936195713` está no código, então funciona sem
+configuração. O que já dispara:
+
+| Evento | Onde | Observação |
+| --- | --- | --- |
+| `PageView` | Todas as páginas | Vai no código base, em `app/layout.tsx`. |
+| `ViewContent` | Landing page | No carregamento, com `value: 39.90` e `currency: BRL`. |
+| `InitiateCheckout` | Landing page | Em qualquer clique que leve ao checkout. Todos passam pelo componente `CheckoutLink`, então nenhum botão novo fica de fora por esquecimento. |
+| `Purchase` | `/obrigado` | Ver abaixo. |
+
+Toda chamada passa por `rastrear()` em `app/meta-pixel.ts`, que não faz nada se
+o `fbq` não existir. Bloqueador de anúncio, modo anônimo e recusa de cookies
+impedem o script de carregar — a página nunca pode depender dele.
+
+### Purchase e deduplicação
+
+A página `/obrigado` dispara o `Purchase`. Para ela receber alguém, configure no
+painel da SyncPay a **URL de redirecionamento após pagamento** apontando para
+`https://SEU-DOMINIO/obrigado`.
+
+Se a SyncPay puder incluir o identificador da transação na URL — a página
+aceita `idTransaction`, `id_transaction`, `transactionId`, `transaction_id` ou
+`id` — ele vira o `event_id` do evento. Isso é o que impede a compra de ser
+contada duas vezes quando a API de Conversões entrar no ar, porque navegador e
+servidor precisam mandar o **mesmo** valor. Sem esse identificador o evento
+ainda é enviado, só que sem deduplicação.
+
+Vale saber a limitação: essa página só registra quem volta ao site depois de
+pagar. Quem paga o Pix e fecha o navegador não é contabilizado. Cobrir esse caso
+exige a API de Conversões pelo webhook da SyncPay, que envia o evento do
+servidor e não depende do retorno da pessoa.
+
+### Variáveis
+
+| Variável | Para quê |
+| --- | --- |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Aponta para outro conjunto de dados. String vazia desliga o rastreamento — útil em ambiente de teste. |
+| `NEXT_PUBLIC_META_DOMAIN_VERIFICATION` | Código de verificação de domínio da Meta. Sem ele não dá para configurar a priorização de eventos, e os eventos de iPhone chegam incompletos. |
+
+### Consentimento
+
+A página **não** tem banner de consentimento, então o pixel dispara para todo
+visitante. Rastreamento publicitário sob a LGPD depende de base legal, e o
+checklist do guia de design pede pixel "somente com consentimento e política
+adequada". Antes de escalar investimento, vale publicar a Política de
+Privacidade descrevendo a coleta e decidir se o banner entra.
+
 ## Fontes
 
 Os arquivos `.woff2` do Geist ficam versionados em `.vinext/fonts/`, junto de um

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
+import { metaPixelId } from "./meta-pixel";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,6 +44,16 @@ function resolveSiteUrl(): string | undefined {
 
 const siteUrl = resolveSiteUrl();
 
+/**
+ * Código que a Meta pede para provar a posse do domínio, em Configurações do
+ * negócio → Segurança da marca → Domínios. Sem a verificação não dá para
+ * configurar a priorização de eventos, e sem priorização os eventos vindos de
+ * iPhone chegam incompletos. O valor é gerado por conta, então vem por variável
+ * de ambiente: NEXT_PUBLIC_META_DOMAIN_VERIFICATION.
+ */
+const metaDomainVerification =
+  process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
   title,
@@ -49,6 +61,13 @@ export const metadata: Metadata = {
   other: {
     "codex-preview": "development",
   },
+  ...(metaDomainVerification
+    ? {
+        verification: {
+          other: { "facebook-domain-verification": metaDomainVerification },
+        },
+      }
+    : {}),
   icons: {
     icon: [
       { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
@@ -91,6 +110,31 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        {metaPixelId ? (
+          <>
+            <Script id="meta-pixel" strategy="afterInteractive">
+              {`!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window,document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${metaPixelId}');
+fbq('track', 'PageView');`}
+            </Script>
+            <noscript>
+              <img
+                height="1"
+                width="1"
+                style={{ display: "none" }}
+                alt=""
+                src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`}
+              />
+            </noscript>
+          </>
+        ) : null}
         {children}
       </body>
     </html>
