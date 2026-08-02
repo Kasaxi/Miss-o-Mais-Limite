@@ -96,6 +96,53 @@ function ArrowIcon() {
   return <span aria-hidden="true">→</span>;
 }
 
+// Faixa de compra compacta, repetida nos dois pontos da página em que a pessoa
+// já tem informação suficiente para decidir. É deliberadamente mais leve que o
+// bloco da oferta para não parecer a mesma seção colada três vezes.
+function BuyStrip({
+  kicker,
+  title,
+  text,
+  cta,
+}: {
+  kicker: string;
+  title: string;
+  text: string;
+  cta: string;
+}) {
+  return (
+    <section className="buy section">
+      <div className="buy-card" data-reveal>
+        <div className="buy-copy">
+          <span className="kicker">{kicker}</span>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+
+        <div className="buy-price">
+          <div className="buy-anchor">
+            <s>R$ 197,00</s>
+            <em>79% off</em>
+          </div>
+          <div className="buy-value">
+            <small>R$</small>39<sup>,90</sup>
+          </div>
+          <span>pagamento único</span>
+        </div>
+
+        <a
+          className="button button-primary"
+          href={checkoutUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {cta} <ArrowIcon />
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [progress, setProgress] = useState(0);
@@ -317,6 +364,13 @@ export default function Home() {
         </div>
       </section>
 
+      <BuyStrip
+        kicker="Já dá para começar"
+        title="A primeira missão pode ser hoje."
+        text="O PDF completo com as 10 missões, liberado assim que o pagamento é confirmado."
+        cta="Quero as 10 missões"
+      />
+
       <section className="how section" id="como-funciona">
         <div className="section-heading centered" data-reveal>
           <span className="kicker">Simples de colocar em prática</span>
@@ -513,6 +567,13 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <BuyStrip
+        kicker="Sem letra miúda"
+        title="É isso mesmo: um PDF e dez ações."
+        text="Sem mensalidade, sem consultoria e sem precisar informar CPF ou dado bancário."
+        cta="Começar agora"
+      />
 
       <section className="final-cta section">
         <div data-reveal>
