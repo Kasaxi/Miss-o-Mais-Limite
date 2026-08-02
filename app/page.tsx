@@ -62,10 +62,11 @@ const faqs = [
   },
 ];
 
-// Defined at build time from NEXT_PUBLIC_CHECKOUT_URL (see vite.config.ts).
-// Empty until the real checkout is connected, which keeps the offer button on
-// the "versão para análise" notice instead of sending buyers to a dead link.
-const checkoutUrl = process.env.NEXT_PUBLIC_CHECKOUT_URL ?? "";
+// Checkout definitivo. Fica no código para a página funcionar sem configuração
+// nenhuma; NEXT_PUBLIC_CHECKOUT_URL (ver vite.config.ts) sobrescreve quando for
+// preciso apontar para outro link, como num ambiente de teste.
+const CHECKOUT_URL_PADRAO = "https://link.syncpayments.com.br/fFXO0P";
+const checkoutUrl = process.env.NEXT_PUBLIC_CHECKOUT_URL || CHECKOUT_URL_PADRAO;
 
 function ArrowIcon() {
   return <span aria-hidden="true">→</span>;
@@ -74,7 +75,6 @@ function ArrowIcon() {
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [progress, setProgress] = useState(0);
-  const [draftNotice, setDraftNotice] = useState(false);
 
   useEffect(() => {
     const revealElements = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -113,11 +113,6 @@ export default function Home() {
       window.removeEventListener("scroll", updateProgress);
     };
   }, []);
-
-  const handleDraftCheckout = () => {
-    setDraftNotice(true);
-    window.setTimeout(() => setDraftNotice(false), 4200);
-  };
 
   return (
     <main>
@@ -389,20 +384,14 @@ export default function Home() {
             <span>Pagamento único</span>
             <div className="price"><small>R$</small>39<sup>,90</sup></div>
             <p>à vista no Pix ou opções do checkout</p>
-            {checkoutUrl ? (
-              <a
-                className="button button-primary button-full"
-                href={checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Quero receber as 10 missões <ArrowIcon />
-              </a>
-            ) : (
-              <button className="button button-primary button-full" onClick={handleDraftCheckout}>
-                Quero receber as 10 missões <ArrowIcon />
-              </button>
-            )}
+            <a
+              className="button button-primary button-full"
+              href={checkoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Quero receber as 10 missões <ArrowIcon />
+            </a>
             <small className="secure-note">Pagamento processado em ambiente seguro</small>
           </div>
         </div>
@@ -479,10 +468,6 @@ export default function Home() {
         <b>Quero começar <ArrowIcon /></b>
       </a>
 
-      <div className={`draft-toast ${draftNotice ? "show" : ""}`} role="status">
-        <strong>Versão para análise</strong>
-        <span>O link definitivo do checkout será conectado após a aprovação da página.</span>
-      </div>
     </main>
   );
 }

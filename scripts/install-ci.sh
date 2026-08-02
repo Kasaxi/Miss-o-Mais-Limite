@@ -33,7 +33,11 @@ if [[ "${HOME}" != "${expected_home}" ]]; then
   echo "Expected HOME=${expected_home}, got HOME=${HOME}." >&2
   exit 78
 fi
-actual_cache="$(npm config get cache)"
+# `npm config get cache` refuses to print the value when the resolved path looks
+# like it may carry a secret — a checkout whose path contains a UUID segment is
+# enough — and the failure lands before anything is installed. sites-env.sh is
+# the authority for this value anyway, so read it straight from the environment.
+actual_cache="${npm_config_cache:-$(npm config get cache)}"
 if [[ "${actual_cache}" != "${expected_cache}" ]]; then
   echo "Expected npm cache ${expected_cache}, got ${actual_cache}." >&2
   exit 78

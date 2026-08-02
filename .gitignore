@@ -37,6 +37,10 @@ yarn-error.log*
 # typescript
 next-env.d.ts
 *.tsbuildinfo
+
+# Fontes: os .woff2 e o style.css.template sao versionados; o style.css e
+# gerado por scripts/fix-font-cache.mjs com o caminho absoluto desta maquina.
+.vinext/fonts/*/style.css
 /dist/
 /.wrangler/
 /.sites-runtime/

@@ -1363,43 +1363,6 @@ footer > p {
   display: none;
 }
 
-.draft-toast {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 90;
-  display: flex;
-  width: min(390px, calc(100% - 48px));
-  border: 1px solid rgba(117, 227, 0, 0.55);
-  border-radius: 16px;
-  padding: 17px 19px;
-  background: var(--navy-950);
-  color: #fff;
-  box-shadow: 0 24px 55px rgba(6, 22, 45, 0.28);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(16px);
-  transition: opacity 240ms ease, transform 240ms ease;
-  flex-direction: column;
-}
-
-.draft-toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.draft-toast strong {
-  color: var(--lime);
-  font-size: 0.83rem;
-}
-
-.draft-toast span {
-  margin-top: 4px;
-  color: #c2d0dc;
-  font-size: 0.72rem;
-  line-height: 1.45;
-}
-
 [data-reveal] {
   --reveal-x: 0px;
   opacity: 0;
@@ -1523,9 +1486,12 @@ footer > p {
     padding-bottom: 72px;
   }
 
+  /* Só o custom property varia por seletor. Declarar `transform` aqui faria os
+     seletores com pseudo-classe (0,3,0) vencerem `[data-reveal].is-visible`
+     (0,2,0), e os cards ficariam travados no estado pré-animação no celular. */
   [data-reveal] {
     --reveal-x: 0px;
-    transform: translate3d(0, 34px, 0) scale(0.975);
+    transform: translate3d(var(--reveal-x), var(--reveal-y, 34px), 0) scale(0.975);
   }
 
   .section-heading[data-reveal],
@@ -1533,7 +1499,7 @@ footer > p {
   .fit-card:first-child[data-reveal],
   .benefit-card:nth-child(odd)[data-reveal] {
     --reveal-x: -30px;
-    transform: translate3d(var(--reveal-x), 30px, 0) scale(0.975);
+    --reveal-y: 30px;
   }
 
   .mission-list[data-reveal],
@@ -1543,7 +1509,7 @@ footer > p {
   .faq-list[data-reveal],
   .benefit-card:nth-child(even)[data-reveal] {
     --reveal-x: 30px;
-    transform: translate3d(var(--reveal-x), 30px, 0) scale(0.975);
+    --reveal-y: 30px;
   }
 
   [data-reveal].is-visible {
@@ -1878,12 +1844,6 @@ footer > p {
     align-items: center;
     gap: 8px;
     font-size: 0.76rem;
-  }
-
-  .draft-toast {
-    right: 12px;
-    bottom: 84px;
-    width: calc(100% - 24px);
   }
 
   /* Text links sit well under the 44px touch target the design system asks for.

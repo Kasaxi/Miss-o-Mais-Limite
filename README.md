@@ -1,13 +1,71 @@
-# vinext-starter
+# Missão Mais Limite
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Landing page do material **Missão Mais Limite**, construída em Next.js 16 sobre
+[vinext](https://github.com/cloudflare/vinext) (Vite + Cloudflare Workers).
 
-## Prerequisites
+A identidade visual, as regras de copy e os critérios de aceite estão em
+[`GUIA-COMPLETO-E-DESIGN-SYSTEM.md`](./GUIA-COMPLETO-E-DESIGN-SYSTEM.md). Em caso
+de dúvida sobre aparência ou texto, esse guia é a fonte de verdade.
 
-- Node.js `>=22.13.0`
-- Linux with `flock`, `curl`, and GNU `timeout`
+## Como rodar
+
+Requisito: **Node.js 22.13 ou superior** (`node -v` para conferir). O arquivo
+`.nvmrc` fixa a versão para quem usa nvm.
+
+```bash
+npm install
+npm run dev
+```
+
+Abra <http://localhost:5173>. Funciona em Linux, macOS e Windows.
+
+Para gerar a versão de produção e validar o artefato:
+
+```bash
+npm run build
+```
+
+Na primeira execução o terminal mostra um erro `Request was cancelled` com stack
+trace do undici, logo antes da URL do servidor. Não é falha: é o Miniflare
+avisando que não conseguiu buscar o objeto `Request.cf` real e usou um
+placeholder. A página sobe normalmente.
+
+## Configuração
+
+O checkout de produção já está conectado em `app/page.tsx`, então a página
+funciona sem nenhuma configuração. As variáveis abaixo são opcionais e lidas em
+**tempo de build** — ao mudá-las, refaça o build.
+
+| Variável | Para quê |
+| --- | --- |
+| `NEXT_PUBLIC_CHECKOUT_URL` | Aponta o botão da oferta para outro checkout (um de teste, por exemplo). |
+| `NEXT_PUBLIC_SITE_URL` | Domínio publicado. Sem ele a URL canônica não é emitida e a imagem de Open Graph fica relativa, o que impede WhatsApp e redes sociais de montar o preview do link. |
+
+Localmente, copie `.env.example` para `.env.local` e preencha. Na hospedagem,
+defina as duas nas variáveis de ambiente de build.
+
+## Fontes
+
+Os arquivos `.woff2` do Geist ficam versionados em `.vinext/fonts/`, junto de um
+`style.css.template` sem caminho de máquina. O script
+`scripts/fix-font-cache.mjs` roda automaticamente antes de `dev` e `build` e
+gera o `style.css` com o caminho absoluto desta máquina — que é ignorado pelo
+Git. Sem essa etapa o Geist dá 404 e a página cai para Arial.
+
+## Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento. |
+| `npm run build` | Build de produção + validação do artefato. Multiplataforma. |
+| `npm start` | Serve o build de produção. |
+| `npm test` | Build + verificação do HTML renderizado. |
+| `npm run lint` | ESLint. |
+| `npm run build:sites` | Mesmo build, pelo wrapper shell original (só Linux). |
+| `npm run install:ci` | Instalação travada no lockfile. Exige Linux (`flock`, GNU `timeout`, `sha256sum`). |
+
+`install:ci` e `build:sites` são específicos do runtime original em Linux. Em
+macOS e Windows use `npm install` e `npm run build`.
 
 ## Sites Lifecycle
 
