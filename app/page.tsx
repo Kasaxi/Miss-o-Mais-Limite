@@ -1,0 +1,488 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const benefits = [
+  {
+    number: "01",
+    title: "Entenda o que o banco observa",
+    text: "Veja os sinais que costumam compor uma análise de crédito, sem linguagem complicada.",
+  },
+  {
+    number: "02",
+    title: "Ajuste o que está ao seu alcance",
+    text: "Organize cadastro, uso do limite, relacionamento e pedidos de crédito na ordem certa.",
+  },
+  {
+    number: "03",
+    title: "Saia da tentativa e erro",
+    text: "Troque dicas soltas por um plano de 10 missões, com uma ação prática de cada vez.",
+  },
+];
+
+const missionThemes = [
+  "Cadastro e renda atualizados",
+  "Uso inteligente do limite",
+  "Histórico de relacionamento",
+  "Momento certo para pedir crédito",
+  "Movimentação que faz sentido",
+  "Organização dos próximos passos",
+];
+
+const faqs = [
+  {
+    question: "É garantido que meu limite vai aumentar?",
+    answer:
+      "Não. A decisão é sempre da instituição financeira e os critérios internos variam. O material ensina ações práticas para fortalecer o seu perfil e melhorar a forma como você chega a uma futura análise, sem prometer resultado.",
+  },
+  {
+    question: "Preciso informar CPF, renda ou dados do cartão?",
+    answer:
+      "Não. O Missão Mais Limite é um material educativo. Você não precisa enviar CPF, número de cartão, senha, extrato ou qualquer dado bancário para usar o conteúdo.",
+  },
+  {
+    question: "Como recebo o material?",
+    answer:
+      "O produto é digital, em PDF. Depois da confirmação do pagamento, o acesso é enviado para o e-mail informado na compra. Você pode ler no celular, no computador ou imprimir.",
+  },
+  {
+    question: "Serve para quem está negativado?",
+    answer:
+      "O conteúdo pode ajudar a organizar a base do seu perfil, mas uma restrição ativa costuma reduzir bastante as chances de novo crédito. Se a prioridade for regularizar dívidas, esse deve ser o primeiro passo.",
+  },
+  {
+    question: "É curso, consultoria ou grupo de WhatsApp?",
+    answer:
+      "Não. É um PDF direto ao ponto, com 10 missões práticas. Não inclui consultoria individual, intermediação de crédito, aulas ao vivo ou acompanhamento personalizado.",
+  },
+  {
+    question: "Em quanto tempo consigo aplicar?",
+    answer:
+      "A primeira missão pode ser iniciada no mesmo dia. As demais devem ser executadas no seu ritmo, porque construção de histórico e relacionamento não acontece de uma hora para outra.",
+  },
+];
+
+// Defined at build time from NEXT_PUBLIC_CHECKOUT_URL (see vite.config.ts).
+// Empty until the real checkout is connected, which keeps the offer button on
+// the "versão para análise" notice instead of sending buyers to a dead link.
+const checkoutUrl = process.env.NEXT_PUBLIC_CHECKOUT_URL ?? "";
+
+function ArrowIcon() {
+  return <span aria-hidden="true">→</span>;
+}
+
+export default function Home() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [progress, setProgress] = useState(0);
+  const [draftNotice, setDraftNotice] = useState(false);
+
+  useEffect(() => {
+    const revealElements = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 },
+    );
+
+    revealElements.forEach((element) => observer.observe(element));
+
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0);
+      const heroParallax = Math.min(window.scrollY * 0.14, 95);
+      document.documentElement.style.setProperty(
+        "--hero-parallax",
+        `${heroParallax}px`,
+      );
+      document.documentElement.style.setProperty(
+        "--hero-parallax-mobile",
+        `${Math.min(window.scrollY * 0.055, 32)}px`,
+      );
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateProgress);
+    };
+  }, []);
+
+  const handleDraftCheckout = () => {
+    setDraftNotice(true);
+    window.setTimeout(() => setDraftNotice(false), 4200);
+  };
+
+  return (
+    <main>
+      <div className="scroll-progress" style={{ width: `${progress}%` }} />
+
+      <header className="site-header">
+        <a className="brand" href="#inicio" aria-label="Missão Mais Limite - início">
+          <span className="brand-mark">
+            <img src="/logo-missao.webp" alt="" width="48" height="48" />
+          </span>
+          <span>
+            <strong>Missão</strong>
+            <small>Mais Limite</small>
+          </span>
+        </a>
+        <nav aria-label="Navegação principal">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#conteudo">O que você recebe</a>
+          <a href="#duvidas">Dúvidas</a>
+        </nav>
+        <a className="button button-small button-dark" href="#oferta">
+          Quero conhecer
+        </a>
+      </header>
+
+      <section className="hero" id="inicio">
+        <div className="hero-grid">
+          <div className="hero-copy" data-reveal>
+            <div className="eyebrow">
+              <span className="pulse-dot" />
+              Material educativo • 10 missões práticas
+            </div>
+            <h1>
+              Pagar a fatura em dia é importante.{" "}
+              <em>Mas pode não ser o bastante.</em>
+            </h1>
+            <p className="hero-lead">
+              Descubra quais fatores costumam influenciar o seu perfil de crédito
+              e siga um plano simples para fortalecer seu relacionamento com as
+              instituições financeiras.
+            </p>
+
+            <div className="hero-actions">
+              <a className="button button-primary" href="#oferta">
+                Ver as 10 missões <ArrowIcon />
+              </a>
+              <a className="text-link" href="#conteudo">
+                Entender o que vem no PDF
+              </a>
+            </div>
+
+            <div className="trust-row" aria-label="Informações do produto">
+              <span><i>✓</i> Pagamento único</span>
+              <span><i>✓</i> Acesso digital</span>
+              <span><i>✓</i> Sem pedir CPF</span>
+            </div>
+          </div>
+
+          <div className="hero-visual" data-reveal>
+            <div className="orbit orbit-one" />
+            <div className="orbit orbit-two" />
+            <div className="product-shadow" />
+            <div className="book book-back" />
+            <div className="book">
+              <div className="book-topline">
+                <span>GUIA PRÁTICO</span>
+                <span>10 MISSÕES</span>
+              </div>
+              <div className="book-logo">
+                <img
+                  src="/logo-missao.webp"
+                  width="290"
+                  height="290"
+                  alt="Símbolo do Missão Mais Limite"
+                />
+              </div>
+              <div className="book-title">
+                <span>MISSÃO</span>
+                <strong>MAIS LIMITE</strong>
+              </div>
+              <p>Um plano claro para fortalecer seu perfil de crédito.</p>
+              <div className="book-badge">PDF DIGITAL</div>
+            </div>
+            <div className="float-card float-card-one">
+              <span className="float-icon">10</span>
+              <span><strong>missões</strong><small>na ordem certa</small></span>
+            </div>
+            <div className="float-card float-card-two">
+              <span className="float-check">✓</span>
+              <span><strong>Comece hoje</strong><small>direto pelo celular</small></span>
+            </div>
+          </div>
+        </div>
+        <a className="scroll-cue" href="#problema" aria-label="Rolar para o conteúdo">
+          <span />
+          continue
+        </a>
+      </section>
+
+      <section className="problem section" id="problema">
+        <div className="section-heading centered" data-reveal>
+          <span className="kicker">O ponto que quase ninguém explica</span>
+          <h2>O banco não olha apenas se você pagou a última fatura.</h2>
+          <p>
+            Cadastro, comportamento de uso, tempo de relacionamento e frequência
+            dos pedidos também podem fazer parte da leitura do seu perfil.
+          </p>
+        </div>
+
+        <div className="benefit-grid">
+          {benefits.map((benefit, index) => (
+            <article
+              className="benefit-card"
+              data-reveal
+              style={{ "--delay": `${index * 100}ms` } as React.CSSProperties}
+              key={benefit.number}
+            >
+              <span className="benefit-number">{benefit.number}</span>
+              <h3>{benefit.title}</h3>
+              <p>{benefit.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="reframe section">
+        <div className="reframe-card" data-reveal>
+          <div>
+            <span className="kicker kicker-light">Uma mudança de perspectiva</span>
+            <h2>Seu perfil de crédito não é sorte. É um conjunto de sinais.</h2>
+          </div>
+          <div className="reframe-copy">
+            <p>
+              O Missão Mais Limite organiza esses sinais em um caminho executável:
+              você entende o motivo, faz o ajuste e só então parte para o próximo
+              passo.
+            </p>
+            <a href="#como-funciona">Veja como aplicar <ArrowIcon /></a>
+          </div>
+          <div className="signal-graph" aria-hidden="true">
+            <span style={{ height: "26%" }} />
+            <span style={{ height: "43%" }} />
+            <span style={{ height: "62%" }} />
+            <span style={{ height: "78%" }} />
+            <span style={{ height: "100%" }} />
+          </div>
+        </div>
+      </section>
+
+      <section className="content section" id="conteudo">
+        <div className="content-grid">
+          <div className="section-heading" data-reveal>
+            <span className="kicker">Por dentro do material</span>
+            <h2>10 missões. Uma ação de cada vez.</h2>
+            <p>
+              Nada de curso longo, fórmula milagrosa ou dezenas de vídeos. É um
+              PDF feito para você consultar, executar e voltar quando precisar.
+            </p>
+            <div className="content-meta">
+              <div><strong>10</strong><span>missões práticas</span></div>
+              <div><strong>1×</strong><span>pagamento único</span></div>
+              <div><strong>PDF</strong><span>leia onde quiser</span></div>
+            </div>
+          </div>
+
+          <div className="mission-list" data-reveal>
+            {missionThemes.map((theme, index) => (
+              <div className="mission-item" key={theme}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <p>{theme}</p>
+                <i>✓</i>
+              </div>
+            ))}
+            <div className="mission-more">
+              + 4 missões complementares no material
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="how section" id="como-funciona">
+        <div className="section-heading centered" data-reveal>
+          <span className="kicker">Simples de colocar em prática</span>
+          <h2>Do pagamento à primeira missão em poucos passos.</h2>
+        </div>
+
+        <div className="steps">
+          {[
+            ["01", "Faça a compra", "Pagamento único de R$ 39,90 pelo checkout."],
+            ["02", "Receba por e-mail", "O PDF digital é liberado após a confirmação."],
+            ["03", "Comece pela Missão 1", "Abra pelo celular e execute uma ação por vez."],
+          ].map(([number, title, text], index) => (
+            <article
+              className="step"
+              data-reveal
+              style={{ "--delay": `${index * 120}ms` } as React.CSSProperties}
+              key={number}
+            >
+              <span className="step-number">{number}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="fit section">
+        <div className="fit-grid">
+          <div className="fit-card fit-yes" data-reveal>
+            <span className="fit-label">Este material é para quem…</span>
+            <h2>Quer entender e agir.</h2>
+            <ul>
+              <li>Paga as contas em dia, mas sente que o limite não evolui</li>
+              <li>Quer melhorar a organização do próprio perfil de crédito</li>
+              <li>Prefere um passo a passo curto, prático e sem enrolação</li>
+              <li>Entende que resultado financeiro não acontece por mágica</li>
+            </ul>
+          </div>
+          <div className="fit-card fit-no" data-reveal>
+            <span className="fit-label">Não é indicado para quem…</span>
+            <h2>Procura promessa fácil.</h2>
+            <ul>
+              <li>Espera aumento de limite garantido ou imediato</li>
+              <li>Procura empréstimo, cartão aprovado ou intermediação bancária</li>
+              <li>Não pretende executar nenhuma das ações propostas</li>
+              <li>Precisa primeiro resolver uma restrição financeira urgente</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="honesty section">
+        <div className="honesty-grid" data-reveal>
+          <div className="honesty-seal">
+            <span>SEM</span>
+            <strong>PROMESSA<br />MILAGROSA</strong>
+          </div>
+          <div>
+            <span className="kicker kicker-light">Transparência é parte do método</span>
+            <h2>Quem decide o limite é o banco. E ninguém de fora controla isso.</h2>
+            <p>
+              O produto não consulta seu CPF, não acessa contas e não garante
+              aprovação. Ele mostra fatores conhecidos e ações que podem fortalecer
+              o seu perfil para futuras análises.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="offer section" id="oferta">
+        <div className="offer-card" data-reveal>
+          <div className="offer-copy">
+            <span className="kicker">Comece pela primeira missão</span>
+            <h2>Missão Mais Limite</h2>
+            <p>
+              O caminho completo para sair das dicas soltas e começar a construir
+              um perfil de crédito mais organizado.
+            </p>
+            <ul>
+              <li>PDF com 10 missões práticas</li>
+              <li>Acesso digital após a confirmação</li>
+              <li>Leia no celular, computador ou imprima</li>
+              <li>Sem mensalidade e sem taxa escondida</li>
+            </ul>
+          </div>
+          <div className="price-box">
+            <span>Pagamento único</span>
+            <div className="price"><small>R$</small>39<sup>,90</sup></div>
+            <p>à vista no Pix ou opções do checkout</p>
+            {checkoutUrl ? (
+              <a
+                className="button button-primary button-full"
+                href={checkoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Quero receber as 10 missões <ArrowIcon />
+              </a>
+            ) : (
+              <button className="button button-primary button-full" onClick={handleDraftCheckout}>
+                Quero receber as 10 missões <ArrowIcon />
+              </button>
+            )}
+            <small className="secure-note">Pagamento processado em ambiente seguro</small>
+          </div>
+        </div>
+      </section>
+
+      <section className="faq section" id="duvidas">
+        <div className="faq-grid">
+          <div className="section-heading faq-heading" data-reveal>
+            <span className="kicker">Perguntas frequentes</span>
+            <h2>Antes de começar, tire suas dúvidas.</h2>
+            <p>
+              A proposta é simples e transparente. Se ainda restar alguma pergunta,
+              ela pode ser respondida antes da compra.
+            </p>
+          </div>
+          <div className="faq-list" data-reveal>
+            {faqs.map((faq, index) => {
+              const isOpen = openFaq === index;
+              return (
+                <div className={`faq-item ${isOpen ? "is-open" : ""}`} key={faq.question}>
+                  <button
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${index}`}
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                  >
+                    <span>{faq.question}</span>
+                    <i aria-hidden="true">{isOpen ? "−" : "+"}</i>
+                  </button>
+                  <div className="faq-answer" id={`faq-answer-${index}`}>
+                    <p>{faq.answer}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="final-cta section">
+        <div data-reveal>
+          <span className="kicker kicker-light">O próximo passo é seu</span>
+          <h2>Continue tentando no escuro — ou comece com um plano.</h2>
+          <p>
+            Dez missões, uma por vez, para você entender o que está ao seu alcance
+            e agir com mais clareza.
+          </p>
+          <a className="button button-primary" href="#oferta">
+            Começar agora por R$ 39,90 <ArrowIcon />
+          </a>
+        </div>
+      </section>
+
+      <footer>
+        <div className="footer-brand">
+          <span className="brand-mark">
+            <img src="/logo-missao.webp" alt="" width="48" height="48" />
+          </span>
+          <span><strong>Missão Mais Limite</strong><small>Educação financeira prática</small></span>
+        </div>
+        <p>
+          Material de caráter educativo. Não somos instituição financeira,
+          correspondente bancário ou consultoria de crédito. Não garantimos aumento
+          de limite, aprovação de cartão, empréstimo ou financiamento.
+        </p>
+        <div className="footer-links">
+          <a href="#duvidas">Dúvidas</a>
+          <a href="#oferta">Oferta</a>
+          <span>© 2026 Missão Mais Limite</span>
+        </div>
+      </footer>
+
+      <a className="mobile-cta" href="#oferta">
+        <span><small>Acesso por</small><strong>R$ 39,90</strong></span>
+        <b>Quero começar <ArrowIcon /></b>
+      </a>
+
+      <div className={`draft-toast ${draftNotice ? "show" : ""}`} role="status">
+        <strong>Versão para análise</strong>
+        <span>O link definitivo do checkout será conectado após a aprovação da página.</span>
+      </div>
+    </main>
+  );
+}
