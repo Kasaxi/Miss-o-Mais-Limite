@@ -48,11 +48,19 @@ const siteUrl = resolveSiteUrl();
  * Código que a Meta pede para provar a posse do domínio, em Configurações do
  * negócio → Segurança da marca → Domínios. Sem a verificação não dá para
  * configurar a priorização de eventos, e sem priorização os eventos vindos de
- * iPhone chegam incompletos. O valor é gerado por conta, então vem por variável
- * de ambiente: NEXT_PUBLIC_META_DOMAIN_VERIFICATION.
+ * iPhone chegam incompletos.
+ *
+ * Fica no código porque não é segredo — a tag é pública no HTML de qualquer
+ * jeito — e assim a verificação não depende de configurar variável na
+ * hospedagem. O valor abaixo é o do domínio missao-mais-limite.vercel.app; ao
+ * apontar um domínio próprio, a Meta gera outro código e ele entra por
+ * NEXT_PUBLIC_META_DOMAIN_VERIFICATION, que tem prioridade.
  */
+const CODIGO_DE_VERIFICACAO_PADRAO = "ciqvlv15e1z6twbl6saicmbmuy3nai";
+
 const metaDomainVerification =
-  process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION?.trim();
+  process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION?.trim() ||
+  CODIGO_DE_VERIFICACAO_PADRAO;
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
