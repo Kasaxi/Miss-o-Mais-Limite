@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BotaoRevisarConsentimento, useConsentimento } from "./consent";
 import {
   MOEDA,
   NOME_DO_PRODUTO,
@@ -174,13 +176,15 @@ function BuyStrip({
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [progress, setProgress] = useState(0);
+  const { aceito } = useConsentimento();
   const viewContentEnviado = useRef(false);
 
-  // O PageView sai do código base no layout; aqui vai o ViewContent, que é o
-  // evento que diz à Meta que a pessoa viu a oferta deste produto. O ref evita
-  // o disparo duplicado que o StrictMode causa em desenvolvimento.
+  // O PageView sai do código base do pixel; aqui vai o ViewContent, que diz à
+  // Meta que a pessoa viu a oferta deste produto. Depende do consentimento, e
+  // não só da montagem, porque quem aceita depois de a página já ter carregado
+  // também precisa ser contado. O ref garante um disparo só.
   useEffect(() => {
-    if (viewContentEnviado.current) return;
+    if (!aceito || viewContentEnviado.current) return;
     viewContentEnviado.current = true;
     rastrear("ViewContent", {
       content_name: NOME_DO_PRODUTO,
@@ -188,7 +192,7 @@ export default function Home() {
       value: PRECO,
       currency: MOEDA,
     });
-  }, []);
+  }, [aceito]);
 
   useEffect(() => {
     const revealElements = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -640,8 +644,10 @@ export default function Home() {
           de limite, aprovação de cartão, empréstimo ou financiamento.
         </p>
         <div className="footer-links">
+          <Link href="/privacidade">Política de Privacidade</Link>
+          <Link href="/termos">Termos de Uso</Link>
+          <BotaoRevisarConsentimento className="footer-link-button" />
           <a href="#duvidas">Dúvidas</a>
-          <a href="#oferta">Oferta</a>
           <span>© 2026 Missão Mais Limite</span>
         </div>
       </footer>

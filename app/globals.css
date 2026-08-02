@@ -1588,6 +1588,231 @@ nav a:hover {
   color: #b8c7d4;
 }
 
+/* Banner de consentimento. Fica acima do CTA fixo do celular enquanto está na
+   tela; depois de decidido some e o CTA volta a aparecer. */
+.consent {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 95;
+  display: flex;
+  width: min(880px, calc(100% - 32px));
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 22px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(6, 22, 45, 0.22);
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+}
+
+.consent-copy strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--navy-950);
+  font-size: 0.9rem;
+  letter-spacing: -0.02em;
+}
+
+.consent-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.79rem;
+  line-height: 1.55;
+}
+
+.consent-copy a {
+  border-bottom: 1px solid rgba(10, 35, 68, 0.28);
+  color: var(--navy-800);
+  font-weight: 700;
+}
+
+.consent-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Recusar tem o mesmo tamanho e a mesma facilidade de clique que aceitar. Botão
+   de recusa apagado ou escondido invalida o consentimento. */
+.consent-refuse {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--navy-900);
+}
+
+.consent-refuse:hover {
+  border-color: var(--navy-700);
+}
+
+.footer-link-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.footer-link-button:hover {
+  color: var(--navy-950);
+}
+
+/* Páginas legais (/privacidade e /termos). */
+.legal {
+  padding: 48px 24px 80px;
+  background:
+    radial-gradient(circle at 88% 6%, rgba(117, 227, 0, 0.1), transparent 22%),
+    linear-gradient(145deg, #fbfdff 0%, #f4f8fb 100%);
+}
+
+.legal-card {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 54px 56px 46px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+/* `flex` em vez de `inline-flex`: como caixa inline, a margem inferior não
+   separa linha e a data da última atualização colava ao lado do link. */
+.legal-back {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 32px;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy-800);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.legal .kicker {
+  display: block;
+}
+
+.legal-back:hover {
+  color: var(--navy-950);
+}
+
+.legal h1 {
+  margin: 12px 0 20px;
+  color: var(--navy-950);
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 770;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.legal-lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.legal h2 {
+  margin: 40px 0 12px;
+  color: var(--navy-950);
+  font-size: 1.2rem;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+}
+
+.legal h3 {
+  margin: 26px 0 10px;
+  color: var(--navy-900);
+  font-size: 0.98rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.legal p {
+  margin: 0 0 14px;
+  color: #42576b;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.legal ul {
+  display: grid;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  gap: 10px;
+}
+
+.legal li {
+  position: relative;
+  padding-left: 22px;
+  color: #42576b;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.legal li::before {
+  position: absolute;
+  top: 0.62em;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime-dark);
+  content: "";
+}
+
+.legal-dados {
+  margin-bottom: 18px;
+  border-left: 3px solid var(--lime);
+  padding: 4px 0 4px 20px;
+}
+
+.legal-dados li {
+  padding-left: 0;
+}
+
+.legal-dados li::before {
+  display: none;
+}
+
+.legal strong {
+  color: var(--navy-950);
+  font-weight: 750;
+}
+
+.legal a {
+  border-bottom: 1px solid rgba(10, 35, 68, 0.25);
+  color: var(--navy-800);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.legal a:hover {
+  border-color: var(--lime-dark);
+  color: var(--navy-950);
+}
+
+.legal-nota {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.legal-links {
+  display: flex;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 0.85rem;
+}
+
 /* Página de confirmação de compra (/obrigado). */
 .thanks {
   display: grid;
@@ -1700,9 +1925,38 @@ nav a:hover {
 
 @media (max-width: 720px) {
   /* O respiro inferior existe por causa do CTA fixo da landing, que não existe
-     aqui. */
-  body:has(.thanks) {
+     nestas páginas. */
+  body:has(.thanks),
+  body:has(.legal) {
     padding-bottom: 0;
+  }
+
+  .consent {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: calc(100% - 20px);
+    padding: 16px 18px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .consent-actions .button {
+    flex: 1;
+  }
+
+  .legal {
+    padding: 28px 16px 56px;
+  }
+
+  .legal-card {
+    border-radius: 22px;
+    padding: 34px 24px 32px;
+  }
+
+  .legal h2 {
+    margin-top: 32px;
   }
 
   .thanks {
@@ -2295,21 +2549,20 @@ footer > p {
     font-size: 0.76rem;
   }
 
-  /* Text links sit well under the 44px touch target the design system asks for.
-     The overlay grows only the hit area, so nothing moves on screen. */
+  /* Links de texto ficam bem abaixo do alvo de toque de 44px que o design
+     system pede. Onde o link é isolado, o overlay resolve sem mover nada na
+     tela. */
   .brand {
     min-height: 44px;
   }
 
   .text-link,
-  .reframe-copy a,
-  .footer-links a {
+  .reframe-copy a {
     position: relative;
   }
 
   .text-link::after,
-  .reframe-copy a::after,
-  .footer-links a::after {
+  .reframe-copy a::after {
     position: absolute;
     top: 50%;
     right: 0;
@@ -2317,6 +2570,16 @@ footer > p {
     height: 44px;
     content: "";
     transform: translateY(-50%);
+  }
+
+  /* No rodapé os links ficam lado a lado e quebram em várias linhas, então o
+     overlay de 44px de um invadiria o vizinho e o toque na borda acionaria o
+     link errado. Aqui a altura é real, e o layout se afasta sozinho. */
+  .footer-links a,
+  .footer-link-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
   }
 }
 
